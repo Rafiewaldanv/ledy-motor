@@ -1,712 +1,472 @@
-﻿import React, { useState } from 'react';
-import {
-  Wrench,
-  Bike,
-  Droplets,
-  Box,
-  CheckCircle,
-  Phone,
-  MapPin,
-  Star,
-  Menu,
-  X,
-  Clock,
-  Send,
-  ArrowRight,
-  Settings,
-  ExternalLink,
-} from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowRight, MapPin, Menu, MessageCircle, X } from 'lucide-react'
+import Pengendara from './Pengendara.jsx'
+import { linkWa, waMe } from './wa.js'
+import { pasangGerak } from './gerak.js'
 
-const WHATSAPP_NUMBER = '6282373183670';
-const WHATSAPP_DISPLAY = '0823-7318-3670';
-const WORKSHOP_ADDRESS =
-  'Jl. Kombes H. Umar, Basemah Serasan, Kec. Pagar Alam Sel., Kota Pagar Alam, Sumatera Selatan 31529';
-const GOOGLE_MAPS_URL =
-  'https://www.google.com/maps?aep=154&aioh=3&lns_mode=cvst&rlz=1C1GCEB_enID1146ID1147&udm=50&mstk=AUtExfCbXeH3kjx6v5EfM7V8HD3gDXfRzvSRWaHsTxgBI4qj5lZEvPkAMLfIit3gqtJg-eYWAuQPN7AaWz32CSKUZEnJrG0qCJHUjP6OBypb63TXHjLf_nwJezAAh2Ovh3IT7yE6UW6Bbzl_PUjU5wwi6PfJi-6HJBLEvaK7nq8bOzeBqrMkJPjIjEXPMw611BQPRUzaQlE6GMbMxndkUUeugLs7FUFgDEEgGncosnmeXD6vhvfVYuip9CXZV71voavAEkReMSZI61O6EQlMcmaHEMscGad6gIAZnE2a7RAnpU98r51lqgVwCBnVCu_sOB9cCxc9G7b_S5USsQ&hl=id-ID&pvq=Cg0vZy8xMWZjdGN5bTFnEg8gACgBOAqQAQGgAQCoAQFKKGxlZHkgbW90b3IgYWRhIGRpamFsYW4gYXBhIHNlc3VhaSBnIG1hcHOAAQI&fvr=1&vet=10CAAQoqAOahcKEwiQzoPRmc6YAxUAAAAAHQAAAAAQJw..i&cs=1&um=1&ie=UTF-8&fb=1&gl=id&sa=X&ftid=0x2e376bd80f4b2a2b:0x443146780e488b94';
+const NOMOR_TAMPIL = '0823-7318-3670'
+const ALAMAT = 'Jl. Kombes H. Umar, Basemah Serasan, Kec. Pagar Alam Sel., Kota Pagar Alam, Sumatera Selatan 31529'
+const MAPS =
+  'https://www.google.com/maps/search/?api=1&query=LEDY%20MOTOR%20Pagar%20Alam&query_place_id=ChIJKypLD9hrNy4RlItIDnhGMUQ'
 
-const services = [
-  {
-    title: 'Perbaikan Segala Kerusakan Motor',
-    description:
-      'Tune-up, turun mesin, kelistrikan, ganti oli, hingga servis rutin berbagai jenis motor agar kembali prima.',
-    icon: Bike,
-    tag: 'Servis Motor',
-  },
-  {
-    title: 'Servis Mesin Rumput',
-    description:
-      'Perawatan mesin potong rumput, pembersihan karburator, perbaikan tarikan engkol, dan penyetelan pengapian.',
-    icon: Wrench,
-    tag: 'Mesin Kebun',
-  },
-  {
-    title: 'Servis Pompa Air / Sanyo',
-    description:
-      'Atasi pompa mati atau bocor, gulung dinamo, ganti kapasitor, hingga perbaikan daya hisap air rumah tangga.',
-    icon: Droplets,
-    tag: 'Pompa Air',
-  },
-  {
-    title: 'Jual Beli Alat Pertanian & Sanyo Bekas',
-    description:
-      'Terima jual beli mesin senso (chainsaw), mesin potong rumput, pompa air/Sanyo bekas layak pakai, serta alat pertanian dengan harga jujur.',
-    icon: Box,
-    tag: 'Alat Pertanian',
-  },
-];
+const PESAN_UMUM = 'Halo Ledy Motor, saya butuh bantuan. Masalahnya: '
 
-const whyUsPoints = [
+const TAHUN_INI = new Date().getFullYear()
+const TAHUN = Array.from({ length: TAHUN_INI - 2005 + 1 }, (_, i) => 2005 + i)
+
+const MENU = [
+  ['Tentang', '#tentang'],
+  ['Layanan', '#layanan'],
+  ['Cara kerja', '#cara-kerja'],
+  ['Lokasi', '#kontak'],
+]
+
+const LAYANAN = [
   {
-    title: 'Berpengalaman Sejak 2005',
-    description:
-      'Lebih dari dua dekade dipercaya masyarakat Pagaralam menangani ribuan unit motor, mesin kebun, hingga pompa air.',
+    judul: 'Servis motor',
+    isi: 'Tune-up, turun mesin, kelistrikan, ganti oli, sampai servis rutin berbagai jenis motor.',
+    foto: 'suspensi',
+    alt: 'Tangan mekanik memperbaiki roda belakang motor',
+    ajakan: 'Minta bantuan servis motor',
+    pesan: 'Halo Ledy Motor, saya butuh bantuan servis motor.\nJenis motor: \nKeluhan: ',
   },
   {
-    title: 'Mekanik Ahli & Jujur',
-    description:
-      'Diagnosa kerusakan dijelaskan secara terbuka sebelum pengerjaan dimulai, tanpa penggantian komponen yang tidak perlu.',
+    judul: 'Servis mesin rumput',
+    isi: 'Bersihkan karburator, perbaiki tarikan engkol, dan setel pengapian mesin potong rumput.',
+    foto: 'rumput',
+    posisi: 'object-[12%_50%]',
+    alt: 'Mesin potong rumput gendong dipakai di kebun',
+    ajakan: 'Minta bantuan mesin rumput',
+    pesan: 'Halo Ledy Motor, saya butuh bantuan servis mesin rumput.\nMerek mesin: \nKeluhan: ',
   },
   {
-    title: 'Serba Bisa & Harga Bersahabat',
-    description:
-      'Satu bengkel untuk berbagai kebutuhan mesin harian maupun perkebunan dengan biaya jasa yang ramah di kantong.',
-  },
-];
-
-const testimonials = [
-  {
-    name: 'Hendra Wijaya',
-    role: 'Pelanggan Servis Motor • Dempo',
-    quote:
-      'Motor saya brebet parah saat mau naik ke kebun kopi, dibawa ke Ledy Motor langsung ketemu penyakitnya. Tarikan enteng lagi dan ongkosnya sangat bersahabat.',
+    judul: 'Servis pompa air',
+    isi: 'Pompa mati atau bocor, gulung dinamo, ganti kapasitor, dan perbaikan daya hisap Sanyo.',
+    foto: 'pompa',
+    alt: 'Pompa air listrik bekas menunggu diperbaiki',
+    ajakan: 'Minta bantuan pompa air',
+    pesan: 'Halo Ledy Motor, saya butuh bantuan servis pompa air.\nMerek pompa: \nKeluhan: ',
   },
   {
-    name: 'Pak Darman',
-    role: 'Petani Kopi • Pagar Alam Utara',
-    quote:
-      'Sudah lama langganan servis mesin rumput dan alat pertanian di sini. Mekaniknya jujur, kalau komponen masih bisa diperbaiki tidak pernah disuruh ganti baru.',
+    judul: 'Jual beli alat bekas',
+    isi: 'Mesin senso, mesin potong rumput, pompa air atau Sanyo bekas layak pakai, dan alat pertanian.',
+    foto: 'senso',
+    alt: 'Mesin senso di lantai bengkel',
+    ajakan: 'Tanya alat bekas',
+    pesan: 'Halo Ledy Motor, saya mau jual atau beli alat bekas.\nNama alat: ',
+  },
+]
+
+const LANGKAH = [
+  {
+    judul: 'Ceritakan keluhannya',
+    isi: 'Bawa langsung ke bengkel, atau kirim keluhan lewat WhatsApp dulu.',
+    foto: 'bengkel',
+    alt: 'Motor bebek di dalam bengkel',
   },
   {
-    name: 'Ibu Rina Marlina',
-    role: 'Warga Pagar Alam Selatan',
-    quote:
-      'Pompa air Sanyo di rumah mati total pagi-pagi, langsung diantar ke Jl. Kombes H. Umar. Sore harinya sudah selesai diperbaiki dan air mengalir lancar lagi.',
+    judul: 'Kerusakan dijelaskan dulu',
+    isi: 'Hasil pemeriksaan dibicarakan terbuka sebelum mesin dikerjakan.',
+    foto: 'mesin-matic',
+    alt: 'Mesin motor matic dibuka oleh mekanik',
   },
-];
+  {
+    judul: 'Baru dikerjakan',
+    isi: 'Komponen yang tidak perlu diganti tidak kami ganti.',
+    foto: 'perkakas',
+    alt: 'Deretan tang dan perkakas bengkel',
+  },
+]
 
-export default function App() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    message: '',
-  });
-  const [lastWaUrl, setLastWaUrl] = useState('');
+function Foto({ nama, sizes, ...props }) {
+  return (
+    <img
+      src={`./foto/${nama}.webp`}
+      srcSet={`./foto/${nama}-800.webp 800w, ./foto/${nama}.webp 1200w`}
+      sizes={sizes}
+      loading="lazy"
+      decoding="async"
+      {...props}
+    />
+  )
+}
 
-  const defaultWaLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    'Halo LEDY MOTOR, saya ingin menanyakan layanan servis atau alat pertanian & Sanyo bekas.'
-  )}`;
+// Di HP tautan membuka aplikasi, jadi tidak perlu tab baru yang tertinggal kosong.
+const tabBaru = (url) => (url.startsWith('https://web.') ? '_blank' : undefined)
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    if (lastWaUrl) setLastWaUrl('');
-  };
+function TautanWa({ pesan, ...props }) {
+  const url = linkWa(pesan)
+  return <a href={url} target={tabBaru(url)} rel="noopener noreferrer" {...props} />
+}
 
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-    const rawMessage = `Halo LEDY MOTOR,\n\nNama: ${formData.name.trim()}\nNo. HP/WA: ${formData.phone.trim()}\nPesan/Keluhan: ${formData.message.trim()}`;
-    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(rawMessage)}`;
+function TombolWa({ pesan = PESAN_UMUM, className = 'tombol-oranye', children }) {
+  return (
+    <TautanWa pesan={pesan} className={className}>
+      <MessageCircle className="h-5 w-5" aria-hidden="true" />
+      {children}
+    </TautanWa>
+  )
+}
 
-    setLastWaUrl(waUrl);
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-  };
+function Navigasi() {
+  const [buka, setBuka] = useState(false)
+  const [gelap, setGelap] = useState(false)
+
+  useEffect(() => {
+    const cek = () => setGelap(window.scrollY > 40)
+    cek()
+    window.addEventListener('scroll', cek, { passive: true })
+    return () => window.removeEventListener('scroll', cek)
+  }, [])
 
   return (
-    <div className="min-h-screen bg-white text-gray-800 font-sans antialiased selection:bg-orange-500 selection:text-white overflow-x-hidden">
-      {/* 1. NAVBAR */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
-          <a href="#beranda" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center shadow-sm group-hover:bg-orange-600 transition-colors">
-              <Wrench className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <span className="text-lg sm:text-2xl font-heading font-extrabold tracking-tight text-gray-800">
-              LEDY <span className="text-orange-500">MOTOR</span>
-            </span>
-          </a>
-
-          <nav aria-label="Navigasi Utama" className="hidden md:flex items-center gap-8">
-            <a href="#beranda" className="text-sm font-semibold text-gray-800 hover:text-orange-500 transition-colors">
-              Beranda
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${gelap || buka ? 'bg-aspal' : 'bg-gradient-to-b from-aspal from-20% to-transparent'}`}
+      onKeyDown={(e) => e.key === 'Escape' && setBuka(false)}
+    >
+      <div className="flex h-[72px] items-center justify-between px-[--g]">
+        <a href="#beranda" className="flex min-h-[48px] items-center gap-3 font-heading text-2xl font-extrabold uppercase">
+          <img src="./favicon.svg" alt="" className="h-9 w-9" />
+          Ledy Motor
+        </a>
+        <nav aria-label="Navigasi utama" className="hidden items-center gap-8 lg:flex">
+          {MENU.map(([label, href]) => (
+            <a key={href} href={href} className="py-3 font-semibold hover:text-oranye">
+              {label}
             </a>
-            <a href="#layanan" className="text-sm font-semibold text-gray-600 hover:text-orange-500 transition-colors">
-              Layanan
-            </a>
-            <a href="#tentang" className="text-sm font-semibold text-gray-600 hover:text-orange-500 transition-colors">
-              Tentang Kami
-            </a>
-            <a href="#kontak" className="text-sm font-semibold text-gray-600 hover:text-orange-500 transition-colors">
-              Kontak
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-2 sm:gap-3">
+          ))}
+          <TombolWa>WhatsApp</TombolWa>
+        </nav>
+        <button
+          type="button"
+          onClick={() => setBuka(!buka)}
+          className="-mr-3 grid h-12 w-12 place-items-center lg:hidden"
+          aria-label={buka ? 'Tutup menu' : 'Buka menu'}
+          aria-expanded={buka}
+        >
+          {buka ? <X /> : <Menu />}
+        </button>
+      </div>
+      {buka && (
+        <nav aria-label="Navigasi utama" className="px-[--g] pb-8 pt-2 lg:hidden">
+          {MENU.map(([label, href]) => (
             <a
-              href={defaultWaLink}
+              key={href}
+              href={href}
+              onClick={() => setBuka(false)}
+              className="block py-3 font-heading text-4xl font-extrabold uppercase"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+      )}
+    </header>
+  )
+}
+
+function Pembuka() {
+  return (
+    <section id="beranda" className="relative flex h-[100svh] min-h-[640px] items-end overflow-hidden lg:items-center">
+      <div className="lengkung" aria-hidden="true">
+        <div className="jendela">
+          <div className="bingkai">
+            <img src="./foto/vario.webp" alt="" fetchPriority="high" className="h-full w-full object-cover" />
+            <div className="lampu left-[36%]" />
+            <div className="lampu left-[61%]" />
+          </div>
+        </div>
+      </div>
+      <div className="relative w-full px-[--g] pb-10 lg:pb-0 lg:pt-16">
+        <h1 className="text-[clamp(3.5rem,min(8vw,17svh),9rem)]" aria-label="Bengkel serba bisa di Pagaralam">
+          {['Bengkel', 'serba bisa', 'di Pagaralam'].map((baris, i) => (
+            <span key={baris} className="baris" aria-hidden="true">
+              <span style={{ '--i': i }}>{baris}</span>
+            </span>
+          ))}
+        </h1>
+        <div>
+          <p className="mt-5 max-w-md text-lg text-marka">
+            Servis motor, mesin rumput, dan pompa air sejak 2005. Buka setiap hari 08.00–17.30 WIB.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <TombolWa>Tanya lewat WhatsApp</TombolWa>
+            <a
+              href={MAPS}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 sm:gap-2 bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-sm transition-all shrink-0"
+              className="tombol border-2 border-marka hover:bg-marka hover:text-aspal"
             >
-              <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>Hubungi via WA</span>
+              Lihat lokasi
             </a>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden inline-flex items-center justify-center p-2 rounded-xl text-gray-800 hover:bg-gray-50 border border-gray-200"
-              aria-label="Buka menu navigasi"
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
           </div>
         </div>
+      </div>
+    </section>
+  )
+}
 
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-t border-gray-100 px-4 pt-3 pb-5 space-y-1.5 shadow-md">
-            {[
-              { label: 'Beranda', href: '#beranda' },
-              { label: 'Layanan', href: '#layanan' },
-              { label: 'Tentang Kami', href: '#tentang' },
-              { label: 'Kontak', href: '#kontak' },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2.5 rounded-lg text-sm font-semibold text-gray-800 hover:bg-orange-50 hover:text-orange-500 transition-colors"
+function Tentang() {
+  return (
+    <section id="tentang" className="relative flex min-h-[100svh] items-end overflow-hidden">
+      <div className="buka-foto absolute inset-0">
+        <Foto
+          nama="bengkel-vario"
+          sizes="100vw"
+          alt="Motor matic dan motor bebek menunggu servis di bengkel kecil"
+          className="h-full w-full object-cover object-[62%_50%]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-aspal from-5% via-aspal/70 via-35% to-transparent to-65%" />
+      </div>
+      <div className="marka" />
+      <div className="relative w-full px-[--g] pb-20 pt-[40svh] lg:flex lg:items-end lg:justify-between lg:gap-16">
+        <div>
+          <p className="font-heading text-4xl font-bold uppercase lg:text-5xl">Sejak 2005</p>
+          <p className="font-heading text-[clamp(8rem,27vw,24rem)] font-extrabold leading-none text-oranye" aria-hidden="true">
+            <span className="odometer">
+              <div>
+                {TAHUN.map((t) => (
+                  <span key={t}>{t}</span>
+                ))}
+              </div>
+            </span>
+          </p>
+        </div>
+        <div className="max-w-md lg:pb-8" data-muncul>
+          <h2 className="text-4xl lg:text-5xl">Lebih dari 20 tahun pegang mesin</h2>
+          <p className="mt-4 text-lg">
+            Warga Pagaralam membawa motor harian, mesin kebun, dan pompa air rumah ke bengkel yang sama.
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Layanan() {
+  return (
+    <section id="layanan" className="relative overflow-hidden bg-aspal">
+      <div className="lintasan relative">
+        <div className="marka" />
+        <div className="pembuka-layanan md:col-span-2" data-muncul>
+          <h2 className="text-[clamp(3.25rem,8vw,8rem)]">Satu jalan, empat urusan mesin</h2>
+          <p className="mt-5 max-w-lg text-lg text-abu">
+            Dari motor harian sampai mesin kebun dan pompa air rumah.
+          </p>
+        </div>
+        {LAYANAN.map((l) => (
+          <article key={l.judul} className="perhentian">
+            <Foto
+              nama={l.foto}
+              sizes="(min-width: 1024px) 44vw, (min-width: 768px) 50vw, 100vw"
+              alt={l.alt}
+              className={`foto aspect-[4/3] w-full rounded-[2rem] rounded-br-[7rem] object-cover ${l.posisi ?? ''}`}
+            />
+            <div className="mt-5">
+              <h3 className="text-5xl lg:text-[clamp(3rem,4.6vw,5rem)]">{l.judul}</h3>
+              <p className="mt-3 max-w-md text-lg text-abu">{l.isi}</p>
+              <TautanWa
+                pesan={l.pesan}
+                className="mt-3 inline-flex min-h-[48px] items-center gap-2 font-semibold text-oranye hover:text-marka"
               >
-                {item.label}
-              </a>
+                {l.ajakan} <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </TautanWa>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="jalan" aria-hidden="true" />
+      <Pengendara />
+    </section>
+  )
+}
+
+function CaraKerja() {
+  const [aktif, setAktif] = useState(0)
+  const daftar = useRef(null)
+
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entri) => entri.forEach((e) => e.isIntersecting && setAktif(Number(e.target.dataset.ke))),
+      { rootMargin: '-50% 0px -50% 0px' },
+    )
+    daftar.current.querySelectorAll('li').forEach((li) => io.observe(li))
+    return () => io.disconnect()
+  }, [])
+
+  return (
+    <section id="cara-kerja" className="relative -mt-10 rounded-t-[2.5rem] bg-marka text-aspal lg:-mt-20 lg:rounded-t-[5rem]">
+      <div className="marka" />
+      <div className="px-[--g] pt-24 lg:pt-32">
+        <h2 className="max-w-5xl text-[clamp(3.25rem,8vw,8rem)]" data-muncul>
+          Dijelaskan dulu, baru dibongkar
+        </h2>
+      </div>
+      <div className="px-[--g] pb-32 lg:grid lg:grid-cols-2 lg:gap-[6vw]">
+        <div className="hidden lg:block">
+          <div className="sticky top-[14svh] mt-16 h-[72svh] overflow-hidden rounded-[2.5rem] rounded-tr-[12rem]">
+            {LANGKAH.map((l, i) => (
+              <Foto
+                key={l.foto}
+                nama={l.foto}
+                sizes="45vw"
+                alt={l.alt}
+                aria-hidden={aktif !== i}
+                className={`absolute inset-0 h-full w-full object-cover transition-[clip-path] duration-700 ease-out ${
+                  i <= aktif ? '[clip-path:inset(0)]' : '[clip-path:inset(100%_0_0_0)]'
+                }`}
+              />
             ))}
           </div>
+        </div>
+        <ol ref={daftar}>
+          {LANGKAH.map((l, i) => (
+            <li key={l.judul} data-ke={i} className="mt-14 lg:mt-0 lg:flex lg:min-h-[78svh] lg:flex-col lg:justify-center">
+              <Foto nama={l.foto} sizes="100vw" alt={l.alt} className="mb-5 aspect-[4/3] w-full rounded-[2rem] rounded-tr-[7rem] object-cover lg:hidden" />
+              <h3 className="text-5xl lg:text-7xl">{l.judul}</h3>
+              <p className="mt-4 max-w-md text-lg lg:text-xl">{l.isi}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+function Formulir() {
+  const [url, setUrl] = useState('')
+
+  const kirim = (e) => {
+    e.preventDefault()
+    const d = new FormData(e.currentTarget)
+    const isi = (k) => d.get(k).trim()
+    const pesan = `Halo Ledy Motor,\n\nNama: ${isi('nama')}\nNo. HP/WA: ${isi('hp')}\nKeluhan: ${isi('keluhan')}`
+    const tujuan = linkWa(pesan)
+    setUrl(waMe(pesan))
+    if (tabBaru(tujuan)) window.open(tujuan, '_blank', 'noopener,noreferrer')
+    else window.location.href = tujuan
+  }
+
+  return (
+    <form id="formulir" onSubmit={kirim} onChange={() => url && setUrl('')} className="rounded-[2rem] rounded-tr-[5rem] bg-aspal p-6 text-marka sm:p-10">
+      <h3 className="text-4xl">Tulis keluhannya</h3>
+      <div className="mt-6 grid gap-5 sm:grid-cols-2">
+        <label className="font-semibold">
+          Nama
+          <input className="isian" name="nama" autoComplete="name" required pattern=".*\S.*" title="Isi nama Anda" />
+        </label>
+        <label className="font-semibold">
+          Nomor HP
+          <input
+            className="isian"
+            name="hp"
+            type="tel"
+            autoComplete="tel"
+            required
+            pattern="[0-9+ \-]{8,20}"
+            title="Isi nomor HP, misalnya 0812 3456 7890"
+            placeholder="0812 3456 7890"
+          />
+        </label>
+        <label className="font-semibold sm:col-span-2">
+          Keluhan mesin
+          <textarea className="isian resize-y" name="keluhan" rows="4" required placeholder="Motor brebet waktu tanjakan" />
+        </label>
+      </div>
+      <button type="submit" className="tombol-oranye mt-6 w-full sm:w-auto">
+        <MessageCircle className="h-5 w-5" aria-hidden="true" />
+        Kirim lewat WhatsApp
+      </button>
+      <p role="status" className="mt-4 empty:hidden">
+        {url && (
+          <>
+            WhatsApp belum terbuka?{' '}
+            <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+              Buka pesan ke {NOMOR_TAMPIL}
+            </a>
+          </>
         )}
-      </header>
+      </p>
+    </form>
+  )
+}
 
-      <main>
-        {/* 2. HERO SECTION */}
-        <section
-          id="beranda"
-          className="relative overflow-hidden bg-gradient-to-br from-orange-50 via-white to-gray-50 border-b border-gray-100"
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-7 space-y-5 sm:space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-orange-200 shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-                <span className="text-xs sm:text-sm font-semibold text-gray-800">
-                  Bengkel Terpercaya Warga Pagaralam • Buka Setiap Hari
-                </span>
-              </div>
-
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold text-gray-800 leading-tight tracking-tight">
-                Bengkel Serba Bisa di Pagaralam{' '}
-                <span className="text-orange-500">Sejak 2005</span>
-              </h1>
-
-              <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl">
-                Solusi lengkap dan terpercaya untuk{' '}
-                <span className="font-semibold text-gray-800">servis motor</span>, perawatan{' '}
-                <span className="font-semibold text-gray-800">mesin rumput</span>, perbaikan{' '}
-                <span className="font-semibold text-gray-800">pompa air</span>, hingga jual beli{' '}
-                <span className="font-semibold text-gray-800">alat pertanian dan Sanyo bekas</span>.
-              </p>
-
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-4 pt-2">
-                <a
-                  href="#layanan"
-                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white text-sm sm:text-base font-semibold px-3.5 sm:px-6 py-3 sm:py-3.5 rounded-xl shadow-sm hover:shadow-md transition-all whitespace-nowrap"
-                >
-                  <span>Lihat Layanan</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
-                </a>
-
-                <a
-                  href={GOOGLE_MAPS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-white hover:bg-gray-50 active:scale-[0.99] text-gray-800 border border-gray-300 hover:border-gray-400 text-sm sm:text-base font-semibold px-3.5 sm:px-6 py-3 sm:py-3.5 rounded-xl shadow-sm transition-all whitespace-nowrap"
-                >
-                  <MapPin className="w-4 h-4 text-orange-500 shrink-0" />
-                  <span>Lokasi Kami</span>
-                  <ExternalLink className="hidden sm:inline w-3.5 h-3.5 opacity-60 shrink-0" />
-                </a>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5">
-              <div className="relative mx-auto max-w-md w-full">
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-3 rounded-3xl bg-gradient-to-tr from-orange-500/25 via-orange-300/20 to-gray-200/40 blur-xl"
-                />
-
-                <div className="relative rounded-3xl bg-gradient-to-br from-gray-800 via-gray-800 to-gray-900 p-5 sm:p-8 text-white shadow-xl border border-gray-700 overflow-hidden">
-                  <div
-                    aria-hidden="true"
-                    className="absolute -right-12 -top-12 w-48 h-48 rounded-full border-[18px] border-orange-500/20"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute -left-10 -bottom-12 w-40 h-40 rounded-full bg-gradient-to-tr from-orange-500/30 to-transparent"
-                  />
-
-                  <div className="relative flex items-center justify-between mb-5 sm:mb-6">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-md shrink-0">
-                        <Settings className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-                      </div>
-                      <div>
-                        <p className="text-xs uppercase tracking-wider text-orange-400 font-bold">
-                          Est. 2005
-                        </p>
-                        <p className="text-sm sm:text-base font-heading font-bold text-white">
-                          LEDY MOTOR
-                        </p>
-                      </div>
-                    </div>
-                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-orange-300 border border-white/10 shrink-0">
-                      Buka Tiap Hari
-                    </span>
-                  </div>
-
-                  <div className="relative grid grid-cols-2 gap-2.5 sm:gap-3 mb-5 sm:mb-6">
-                    <div className="rounded-2xl bg-white/10 backdrop-blur-sm p-3.5 sm:p-4 border border-white/10">
-                      <Bike className="w-5 h-5 sm:w-6 sm:h-6 text-orange-500 mb-2" />
-                      <p className="text-xs sm:text-sm font-bold text-white">Servis Motor</p>
-                      <p className="text-[11px] sm:text-xs text-gray-300 mt-0.5">
-                        Tune-up &amp; Turun Mesin
-                      </p>
-                    </div>
-                    <div className="rounded-2xl bg-white/10 backdrop-blur-sm p-3.5 sm:p-4 border border-white/10">
-                      <Wrench className="w-5 h-5 sm:w-6 sm:h-6 text-orange-500 mb-2" />
-                      <p className="text-xs sm:text-sm font-bold text-white">Mesin Rumput</p>
-                      <p className="text-[11px] sm:text-xs text-gray-300 mt-0.5">
-                        Perawatan Kebun
-                      </p>
-                    </div>
-                    <div className="rounded-2xl bg-white/10 backdrop-blur-sm p-3.5 sm:p-4 border border-white/10">
-                      <Droplets className="w-5 h-5 sm:w-6 sm:h-6 text-orange-500 mb-2" />
-                      <p className="text-xs sm:text-sm font-bold text-white">Pompa Air</p>
-                      <p className="text-[11px] sm:text-xs text-gray-300 mt-0.5">
-                        Sanyo &amp; Dinamo
-                      </p>
-                    </div>
-                    <div className="rounded-2xl bg-white/10 backdrop-blur-sm p-3.5 sm:p-4 border border-white/10">
-                      <Box className="w-5 h-5 sm:w-6 sm:h-6 text-orange-500 mb-2" />
-                      <p className="text-xs sm:text-sm font-bold text-white">Alat Pertanian</p>
-                      <p className="text-[11px] sm:text-xs text-gray-300 mt-0.5">
-                        &amp; Sanyo Bekas
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="relative rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600 p-3.5 sm:p-4 flex items-center justify-between gap-3 shadow-md">
-                    <div>
-                      <p className="text-xs text-orange-100 font-medium">Pengalaman Bengkel</p>
-                      <p className="text-sm sm:text-base font-extrabold text-white">
-                        20+ Tahun Melayani Warga
-                      </p>
-                    </div>
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-                      <CheckCircle className="w-5 h-5 text-white" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 3. SERVICES SECTION */}
-        <section id="layanan" className="py-14 sm:py-24 bg-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mb-10 sm:mb-12">
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-orange-500">
-                Layanan Kami
-              </span>
-              <h2 className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-gray-800">
-                Semua Kebutuhan Mesin &amp; Motor dalam Satu Tempat
-              </h2>
-              <p className="mt-3 text-gray-600 text-sm sm:text-base">
-                Ditangani langsung oleh mekanik berpengalaman dengan pengerjaan rapi, cepat, dan
-                transparan.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-              {services.map((service) => {
-                const IconComponent = service.icon;
-                return (
-                  <article
-                    key={service.title}
-                    className="group bg-white rounded-2xl p-6 border border-gray-200/80 shadow-sm hover:shadow-lg hover:border-orange-300 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-5">
-                        <div className="w-12 h-12 rounded-xl bg-orange-50 text-orange-500 group-hover:bg-orange-500 group-hover:text-white flex items-center justify-center transition-colors duration-300">
-                          <IconComponent className="w-6 h-6" />
-                        </div>
-                        <span className="text-xs font-semibold text-gray-500 bg-gray-50 px-2.5 py-1 rounded-full border border-gray-100">
-                          {service.tag}
-                        </span>
-                      </div>
-
-                      <h3 className="text-lg font-heading font-bold text-gray-800 group-hover:text-orange-500 transition-colors mb-2.5">
-                        {service.title}
-                      </h3>
-
-                      <p className="text-sm text-gray-600 leading-relaxed">
-                        {service.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 pt-4 border-t border-gray-100">
-                      <a
-                        href="#kontak"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-500 group-hover:gap-2.5 transition-all"
-                      >
-                        <span>Konsultasi Sekarang</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </a>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* 4. ABOUT / WHY US SECTION */}
-        <section id="tentang" className="py-14 sm:py-24 bg-gray-50 border-y border-gray-100">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <div>
-                <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-orange-500">
-                  Tentang Kami
-                </span>
-                <h2 className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-gray-800">
-                  Mengapa Memilih Kami?
-                </h2>
-                <p className="mt-3 text-gray-600 text-sm sm:text-base leading-relaxed">
-                  Berdiri sejak tahun 2005 di Pagaralam, kami mengutamakan ketelitian kerja dan
-                  kejujuran dalam setiap perbaikan agar mesin Anda awet digunakan.
-                </p>
-              </div>
-
-              <ul className="space-y-4">
-                {whyUsPoints.map((point) => (
-                  <li
-                    key={point.title}
-                    className="flex items-start gap-3.5 sm:gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/80 shadow-sm"
-                  >
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0 mt-0.5">
-                      <CheckCircle className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-base sm:text-lg font-heading font-bold text-gray-800">
-                        {point.title}
-                      </h3>
-                      <p className="mt-1 text-sm text-gray-600 leading-relaxed">
-                        {point.description}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="lg:col-span-5">
-              <div className="rounded-3xl bg-gradient-to-br from-orange-500 to-orange-600 p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
-                <div
-                  aria-hidden="true"
-                  className="absolute -right-8 -bottom-8 w-44 h-44 rounded-full bg-white/10"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute right-12 -top-10 w-28 h-28 rounded-full bg-white/10"
-                />
-
-                <div className="relative space-y-5 sm:space-y-6">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-bold">
-                    <Wrench className="w-3.5 h-3.5" />
-                    <span>Profil Bengkel</span>
-                  </div>
-
-                  <h3 className="text-xl sm:text-2xl font-heading font-extrabold leading-snug">
-                    Satu Bengkel Andalan untuk Motor &amp; Mesin Kerja Anda
-                  </h3>
-
-                  <p className="text-sm text-orange-50 leading-relaxed">
-                    Mulai dari kendaraan harian, mesin potong rumput kebun kopi, pompa air rumah,
-                    hingga jual beli alat pertanian &amp; Sanyo bekas—semua ditangani dengan sepenuh hati.
-                  </p>
-
-                  <div className="space-y-3 pt-3 border-t border-white/20 text-sm">
-                    <a
-                      href={GOOGLE_MAPS_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-start gap-3 hover:text-orange-100 transition-colors group"
-                    >
-                      <MapPin className="w-5 h-5 text-orange-200 shrink-0 mt-0.5" />
-                      <span className="font-medium leading-snug underline decoration-white/40 group-hover:decoration-white">
-                        {WORKSHOP_ADDRESS}
-                      </span>
-                    </a>
-                    <div className="flex items-center gap-3">
-                      <Clock className="w-5 h-5 text-orange-200 shrink-0" />
-                      <span className="font-medium">Buka Setiap Hari, 08.00 – 17.30 WIB</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. TESTIMONIALS SECTION */}
-        <section className="py-14 sm:py-24 bg-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-orange-500">
-                Testimoni Pelanggan
-              </span>
-              <h2 className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-gray-800">
-                Kata Warga Pagaralam Tentang Kami
-              </h2>
-              <p className="mt-3 text-gray-600 text-sm sm:text-base">
-                Kepercayaan pelanggan adalah bukti nyata kualitas pengerjaan kami sejak 2005.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-              {testimonials.map((item) => (
-                <article
-                  key={item.name}
-                  className="bg-gray-50 rounded-2xl p-6 sm:p-7 border border-gray-200/80 shadow-sm flex flex-col justify-between"
-                >
-                  <div>
-                    <div
-                      className="flex items-center gap-1 mb-4"
-                      aria-label="Rating 5 dari 5 bintang"
-                    >
-                      {[...Array(5)].map((_, idx) => (
-                        <Star
-                          key={idx}
-                          className="w-5 h-5 text-orange-500 fill-orange-500"
-                        />
-                      ))}
-                    </div>
-
-                    <p className="text-sm sm:text-base text-gray-700 leading-relaxed italic">
-                      &ldquo;{item.quote}&rdquo;
-                    </p>
-                  </div>
-
-                  <div className="mt-6 pt-4 border-t border-gray-200/80">
-                    <p className="font-bold text-gray-800 text-base">{item.name}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{item.role}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      </main>
-
-      {/* 6. CONTACT & FOOTER SECTION */}
-      <footer id="kontak" className="bg-gray-800 text-white pt-14 sm:pt-20 pb-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pb-12 sm:pb-14 border-b border-gray-700">
-            <div className="lg:col-span-5 space-y-6">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0">
-                  <Wrench className="w-5 h-5" />
-                </div>
-                <span className="text-2xl font-heading font-extrabold tracking-tight text-white">
-                  LEDY <span className="text-orange-500">MOTOR</span>
-                </span>
-              </div>
-
-              <p className="text-gray-300 text-sm sm:text-base leading-relaxed">
-                Bengkel serba bisa di Pagaralam sejak 2005 untuk perbaikan motor, mesin rumput,
-                pompa air (Sanyo), serta jual beli alat pertanian dan Sanyo bekas.
-              </p>
-
-              <div className="space-y-4 pt-2">
-                <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-gray-700/80 text-orange-500 flex items-center justify-center shrink-0 mt-0.5">
-                    <MapPin className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs uppercase tracking-wider text-gray-400 font-semibold">
-                      Alamat Bengkel
-                    </p>
-                    <p className="text-sm sm:text-base font-semibold text-white mt-0.5 leading-relaxed break-words">
-                      {WORKSHOP_ADDRESS}
-                    </p>
-                    <a
-                      href={GOOGLE_MAPS_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-orange-400 hover:text-orange-300 mt-1.5"
-                    >
-                      <span>Buka Petunjuk Arah di Google Maps</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-gray-700/80 text-orange-500 flex items-center justify-center shrink-0">
-                    <Clock className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-gray-400 font-semibold">
-                      Jam Operasional
-                    </p>
-                    <p className="text-sm sm:text-base font-semibold text-white mt-0.5">
-                      Buka Setiap Hari, 08.00 – 17.30 WIB
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-gray-700/80 text-orange-500 flex items-center justify-center shrink-0">
-                    <Phone className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-gray-400 font-semibold">
-                      WhatsApp Bengkel
-                    </p>
-                    <a
-                      href={defaultWaLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm sm:text-base font-semibold text-orange-400 hover:text-orange-300 mt-0.5 inline-flex items-center gap-1.5"
-                    >
-                      <span>Admin</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <div className="bg-white text-gray-800 rounded-2xl p-5 sm:p-8 shadow-lg">
-                <h3 className="text-xl sm:text-2xl font-heading font-extrabold text-gray-800">
-                  Kirim Pesan atau Tanya Estimasi Servis
-                </h3>
-                <p className="text-sm text-gray-600 mt-1 mb-6">
-                  Isi formulir di bawah ini untuk langsung terhubung ke WhatsApp mekanik kami ({WHATSAPP_DISPLAY}).
-                </p>
-
-                <form onSubmit={handleFormSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="name"
-                        className="block text-sm font-semibold text-gray-800 mb-1.5"
-                      >
-                        Nama Lengkap
-                      </label>
-                      <input
-                        id="name"
-                        name="name"
-                        type="text"
-                        required
-                        value={formData.name}
-                        onChange={handleInputChange}
-                        placeholder="Contoh: Hendra Wijaya"
-                        className="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="phone"
-                        className="block text-sm font-semibold text-gray-800 mb-1.5"
-                      >
-                        Nomor HP / WhatsApp Anda
-                      </label>
-                      <input
-                        id="phone"
-                        name="phone"
-                        type="tel"
-                        required
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        placeholder="Contoh: 0823-xxxx-xxxx"
-                        className="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="message"
-                      className="block text-sm font-semibold text-gray-800 mb-1.5"
-                    >
-                      Pesan / Keluhan Mesin
-                    </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      rows={4}
-                      required
-                      value={formData.message}
-                      onChange={handleInputChange}
-                      placeholder="Ceritakan keluhan motor, mesin rumput, pompa air, atau alat pertanian & Sanyo bekas yang dicari..."
-                      className="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all resize-none"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer"
-                  >
-                    <Send className="w-4 h-4" />
-                    <span>Kirim Pesan via WhatsApp</span>
-                  </button>
-
-                  {lastWaUrl && (
-                    <p className="text-xs font-medium text-green-700 bg-green-50 border border-green-200 rounded-xl px-3.5 py-2.5">
-                      Pesan siap dikirim ke WhatsApp LEDY MOTOR ({WHATSAPP_DISPLAY}). Jika tab WhatsApp belum terbuka otomatis,{' '}
-                      <a
-                        href={lastWaUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline font-bold text-green-800"
-                      >
-                        klik di sini untuk mengirim langsung
-                      </a>
-                      .
-                    </p>
-                  )}
-                </form>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left text-xs sm:text-sm text-gray-400">
-            <p>&copy; {new Date().getFullYear()} LEDY MOTOR Pagaralam. Hak Cipta Dilindungi.</p>
-            <p>Basemah Serasan, Kec. Pagar Alam Sel. • Buka Setiap Hari Sejak 2005</p>
+function Kontak() {
+  return (
+    <section id="kontak" className="relative -mt-10 rounded-t-[2.5rem] bg-oranye text-aspal lg:-mt-20 lg:rounded-t-[5rem]">
+      <div className="marka !bottom-auto h-[22rem] !text-aspal lg:h-[60%]" />
+      <div className="grid gap-14 px-[--g] py-24 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-[6vw] lg:py-32">
+        <div>
+          <h2 className="text-[clamp(4rem,11vw,11rem)]" data-muncul>
+            Sampai di bengkel
+          </h2>
+          <address className="mt-8 max-w-md text-xl font-semibold not-italic">{ALAMAT}</address>
+          <p className="mt-3 text-xl font-semibold">Setiap hari, 08.00–17.30 WIB</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              href={MAPS}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tombol bg-aspal text-marka hover:bg-marka hover:text-aspal"
+            >
+              <MapPin className="h-5 w-5" aria-hidden="true" />
+              Buka Google Maps
+            </a>
+            <TombolWa className="tombol border-2 border-aspal hover:bg-aspal hover:text-marka">{NOMOR_TAMPIL}</TombolWa>
           </div>
         </div>
-      </footer>
+        <Formulir />
+      </div>
+    </section>
+  )
+}
+
+function TombolMelayang() {
+  const [tampil, setTampil] = useState(false)
+
+  useEffect(() => {
+    const terlihat = new Set()
+    const io = new IntersectionObserver((entri) => {
+      entri.forEach((e) => (e.isIntersecting ? terlihat.add(e.target.id) : terlihat.delete(e.target.id)))
+      setTampil(terlihat.size === 0)
+    })
+    ;['beranda', 'kontak'].forEach((id) => io.observe(document.getElementById(id)))
+    return () => io.disconnect()
+  }, [])
+
+  return (
+    <div
+      className={`fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 transition-[transform,visibility] duration-300 lg:hidden ${
+        tampil ? '' : 'invisible translate-y-[200%]'
+      }`}
+    >
+      <TombolWa className="tombol-oranye w-full shadow-[0_6px_24px_rgb(0_0_0/0.35)]">Tanya lewat WhatsApp</TombolWa>
     </div>
-  );
+  )
+}
+
+export default function App() {
+  const root = useRef(null)
+  useLayoutEffect(() => pasangGerak(root.current), [])
+
+  return (
+    <div ref={root}>
+      <Navigasi />
+      <main>
+        <Pembuka />
+        <Tentang />
+        <Layanan />
+        <CaraKerja />
+        <Kontak />
+      </main>
+      <footer className="px-[--g] py-10 text-abu">
+        <p>© {TAHUN_INI} Ledy Motor, Pagaralam</p>
+        <p className="mt-2 max-w-3xl text-sm">
+          Foto ilustrasi dari Unsplash: Visual Karsa, Hobi industri, Ryan Le, Mufid Majnun, Zoshua Colah, MChe Lee,
+          Michael Fenton, Kelvin Zyteng, Quilia.
+        </p>
+      </footer>
+      <TombolMelayang />
+    </div>
+  )
 }
