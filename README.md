@@ -1,16 +1,16 @@
-# React + Vite
+# Ledy Motor
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Landing page bengkel Ledy Motor, Pagaralam. React, Vite, Tailwind, GSAP ScrollTrigger.
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev      # jalankan di komputer
+npm run build    # hasil di dist/
+npm run deploy   # terbitkan ke GitHub Pages
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Teks, layanan, dan nomor WhatsApp: `src/App.jsx`
+- Gerakan scroll: `src/gerak.js`
+- Foto: `public/foto/`. Setiap foto punya dua ukuran, `nama.webp` (sekitar 1500 px) dan `nama-800.webp` (800 px). Ganti keduanya dengan nama yang sama.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Foto saat ini adalah foto ilustrasi dari Unsplash (Unsplash License).

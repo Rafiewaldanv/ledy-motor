@@ -1,22 +1,20 @@
-﻿/** @type {import('tailwindcss').Config} */
+/** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Poppins"', 'sans-serif'],
-        heading: ['"Montserrat"', 'sans-serif'],
+        sans: ['Barlow', 'sans-serif'],
+        heading: ['"Barlow Condensed"', 'sans-serif'],
       },
       colors: {
-        brand: {
-          orange: '#FF6600',
-          dark: '#333333',
-          light: '#F5F5F5'
-        }
-      }
+        oranye: '#FF6600',
+        aspal: '#15171A',
+        jalan: '#23262B',
+        marka: '#F4F5F3',
+        abu: '#A9AFB5',
+        kebun: '#1E4D3B',
+      },
     },
   },
   plugins: [],

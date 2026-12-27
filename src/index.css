@@ -1,13 +1,218 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  body {
-    @apply font-sans;
-  }
+:root {
+  --g: clamp(28px, 6vw, 96px);
+}
 
-  h1, h2, h3 {
-    @apply font-heading;
+@layer base {
+  html {
+    scroll-padding-top: 72px;
+  }
+  body {
+    @apply bg-aspal font-sans text-marka antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-extrabold uppercase;
+    line-height: 0.92;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid #f4f5f3;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #15171a;
+  }
+}
+
+@layer components {
+  .tombol {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2.5 px-6 font-semibold transition-colors duration-200;
+  }
+  .tombol svg {
+    transition: transform 0.2s;
+  }
+  .tombol:hover svg {
+    transform: translateX(4px);
+  }
+  .tombol-oranye {
+    @apply tombol bg-oranye text-aspal hover:bg-marka;
+  }
+  .isian {
+    @apply mt-1.5 block w-full border-0 bg-marka px-4 py-3 text-base text-aspal placeholder:text-[#5d646b];
+  }
+}
+
+/* Marka jalan di tepi kiri; menyambung dari bagian ke bagian. */
+.marka {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--g) / 2 - 2px);
+  width: 4px;
+  color: #ff6600;
+  background: repeating-linear-gradient(to bottom, currentColor 0 32px, transparent 32px 54px);
+  pointer-events: none;
+}
+
+/* Pembuka: bingkai seukuran foto supaya cahaya selalu tepat di lampu motor. */
+.bingkai {
+  --w: max(100vw, calc(100svh * 1.9354));
+  position: absolute;
+  top: 0;
+  left: calc((100vw - var(--w)) * 0.27);
+  width: var(--w);
+  aspect-ratio: 1527 / 789;
+  animation: garasi 1.8s 0.3s both;
+}
+@media (max-width: 1023px) {
+  .bingkai {
+    /* Lampu di tengah ruang kosong di atas blok teks (sekitar 430px). */
+    top: calc((100svh - 430px) / 2 - 48.5svh);
+  }
+}
+.lampu {
+  position: absolute;
+  left: 32.6%;
+  top: 48.5%;
+  width: 70%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle,
+    #fff4dc 0,
+    rgb(255 226 170 / 0.92) 5%,
+    rgb(255 150 50 / 0.42) 11%,
+    rgb(255 102 0 / 0.16) 24%,
+    transparent 58%
+  );
+  animation: nyala 1.8s 0.3s both;
+}
+@keyframes nyala {
+  0%, 18%, 26%, 40% { opacity: 0; }
+  20%, 24% { opacity: 0.7; }
+  42%, 46% { opacity: 0.9; }
+  50% { opacity: 0.25; }
+  60%, 100% { opacity: 1; }
+}
+@keyframes garasi {
+  0%, 40% { filter: brightness(0.3); }
+  60%, 100% { filter: brightness(1); }
+}
+.baris {
+  white-space: nowrap;
+  display: block;
+  overflow: hidden;
+  padding-top: 0.06em;
+}
+.baris > span {
+  display: block;
+  animation: naik 0.8s calc(0.15s + var(--i) * 0.1s) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes naik {
+  from { transform: translateY(105%); }
+}
+
+/* Odometer tahun */
+.odometer {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  vertical-align: top;
+}
+.odometer span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+/* Layanan: bertumpuk secara bawaan, melaju ke samping saat .melaju dipasang oleh gerak.js. */
+.jalan {
+  position: relative;
+  height: 112px;
+  background: #23262b;
+  border-top: 3px solid #f4f5f3;
+}
+.jalan::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 5px;
+  background: repeating-linear-gradient(to right, #ff6600 0 64px, transparent 64px 112px);
+  background-size: 112px 100%;
+  background-position-x: var(--geser, 0);
+}
+.pengendara {
+  position: absolute;
+  z-index: 10;
+  bottom: 34px;
+  left: var(--g);
+  width: 128px;
+  pointer-events: none;
+}
+.lintasan {
+  display: grid;
+  gap: 72px;
+  padding: 72px var(--g) 96px;
+}
+@media (min-width: 768px) {
+  .lintasan {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.melaju {
+  height: 100svh;
+  overflow: hidden;
+}
+.melaju .lintasan {
+  display: flex;
+  gap: 0;
+  width: max-content;
+  height: 100%;
+  padding: 0;
+}
+.melaju .pembuka-layanan {
+  width: 62vw;
+  padding: 0 4vw 26svh var(--g);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.melaju .perhentian {
+  display: grid;
+  grid-template-columns: 44vw 25vw;
+  align-items: end;
+  gap: 3vw;
+  width: 80vw;
+  padding: 96px 0 calc(23svh + 32px);
+}
+.melaju .perhentian .foto {
+  height: 100%;
+  aspect-ratio: auto;
+}
+.melaju .marka {
+  bottom: 23svh;
+}
+.melaju .jalan {
+  position: absolute;
+  inset: auto 0 0;
+  height: 23svh;
+}
+.melaju .pengendara {
+  bottom: 2svh;
+  left: 14vw;
+  width: min(15vw, 26svh);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
