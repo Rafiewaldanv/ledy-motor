@@ -38,16 +38,16 @@ export function pasangGerak(root) {
 
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     gsap.to('.bingkai', {
-      yPercent: 14,
+      yPercent: 6,
       ease: 'none',
       scrollTrigger: { trigger: '#beranda', start: 'top top', end: 'bottom top', scrub: true },
     })
 
     gsap.fromTo(
       '.buka-foto',
-      { clipPath: 'inset(24% 26% 24% 26%)' },
+      { clipPath: 'inset(22% 24% 22% 24% round 160px)' },
       {
-        clipPath: 'inset(0% 0% 0% 0%)',
+        clipPath: 'inset(0% 0% 0% 0% round 0px)',
         ease: 'none',
         scrollTrigger: { trigger: '#tentang', start: 'top 80%', end: 'top top', scrub: true },
       },

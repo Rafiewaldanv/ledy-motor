@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist",
+    "test": "node --test"
   },
   "dependencies": {
     "@fontsource/barlow": "^6.0.0",

@@ -1,16 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, MapPin, Menu, MessageCircle, X } from 'lucide-react'
 import Pengendara from './Pengendara.jsx'
+import { linkWa, waMe } from './wa.js'
 import { pasangGerak } from './gerak.js'
 
-const NOMOR_WA = '6282373183670'
 const NOMOR_TAMPIL = '0823-7318-3670'
 const ALAMAT = 'Jl. Kombes H. Umar, Basemah Serasan, Kec. Pagar Alam Sel., Kota Pagar Alam, Sumatera Selatan 31529'
 const MAPS =
   'https://www.google.com/maps/search/?api=1&query=LEDY%20MOTOR%20Pagar%20Alam&query_place_id=ChIJKypLD9hrNy4RlItIDnhGMUQ'
 
-const linkWa = (pesan) => `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`
-const WA_UMUM = linkWa('Halo Ledy Motor, saya mau tanya soal servis.')
+const PESAN_UMUM = 'Halo Ledy Motor, saya butuh bantuan. Masalahnya: '
 
 const TAHUN_INI = new Date().getFullYear()
 const TAHUN = Array.from({ length: TAHUN_INI - 2005 + 1 }, (_, i) => 2005 + i)
@@ -26,9 +25,10 @@ const LAYANAN = [
   {
     judul: 'Servis motor',
     isi: 'Tune-up, turun mesin, kelistrikan, ganti oli, sampai servis rutin berbagai jenis motor.',
-    foto: 'karburator',
-    alt: 'Tangan mekanik memasang karburator motor',
-    pesan: 'servis motor',
+    foto: 'suspensi',
+    alt: 'Tangan mekanik memperbaiki roda belakang motor',
+    ajakan: 'Minta bantuan servis motor',
+    pesan: 'Halo Ledy Motor, saya butuh bantuan servis motor.\nJenis motor: \nKeluhan: ',
   },
   {
     judul: 'Servis mesin rumput',
@@ -36,21 +36,24 @@ const LAYANAN = [
     foto: 'rumput',
     posisi: 'object-[12%_50%]',
     alt: 'Mesin potong rumput gendong dipakai di kebun',
-    pesan: 'servis mesin rumput',
+    ajakan: 'Minta bantuan mesin rumput',
+    pesan: 'Halo Ledy Motor, saya butuh bantuan servis mesin rumput.\nMerek mesin: \nKeluhan: ',
   },
   {
     judul: 'Servis pompa air',
     isi: 'Pompa mati atau bocor, gulung dinamo, ganti kapasitor, dan perbaikan daya hisap Sanyo.',
     foto: 'pompa',
     alt: 'Pompa air listrik bekas menunggu diperbaiki',
-    pesan: 'servis pompa air',
+    ajakan: 'Minta bantuan pompa air',
+    pesan: 'Halo Ledy Motor, saya butuh bantuan servis pompa air.\nMerek pompa: \nKeluhan: ',
   },
   {
     judul: 'Jual beli alat bekas',
     isi: 'Mesin senso, mesin potong rumput, pompa air atau Sanyo bekas layak pakai, dan alat pertanian.',
     foto: 'senso',
     alt: 'Mesin senso di lantai bengkel',
-    pesan: 'jual beli alat pertanian atau Sanyo bekas',
+    ajakan: 'Tanya alat bekas',
+    pesan: 'Halo Ledy Motor, saya mau jual atau beli alat bekas.\nNama alat: ',
   },
 ]
 
@@ -64,8 +67,8 @@ const LANGKAH = [
   {
     judul: 'Kerusakan dijelaskan dulu',
     isi: 'Hasil pemeriksaan dibicarakan terbuka sebelum mesin dikerjakan.',
-    foto: 'mesin',
-    alt: 'Mesin motor dari dekat',
+    foto: 'mesin-matic',
+    alt: 'Mesin motor matic dibuka oleh mekanik',
   },
   {
     judul: 'Baru dikerjakan',
@@ -79,7 +82,7 @@ function Foto({ nama, sizes, ...props }) {
   return (
     <img
       src={`./foto/${nama}.webp`}
-      srcSet={`./foto/${nama}-800.webp 800w, ./foto/${nama}.webp 1500w`}
+      srcSet={`./foto/${nama}-800.webp 800w, ./foto/${nama}.webp 1200w`}
       sizes={sizes}
       loading="lazy"
       decoding="async"
@@ -88,12 +91,20 @@ function Foto({ nama, sizes, ...props }) {
   )
 }
 
-function TombolWa({ href = WA_UMUM, className = 'tombol-oranye', children }) {
+// Di HP tautan membuka aplikasi, jadi tidak perlu tab baru yang tertinggal kosong.
+const tabBaru = (url) => (url.startsWith('https://web.') ? '_blank' : undefined)
+
+function TautanWa({ pesan, ...props }) {
+  const url = linkWa(pesan)
+  return <a href={url} target={tabBaru(url)} rel="noopener noreferrer" {...props} />
+}
+
+function TombolWa({ pesan = PESAN_UMUM, className = 'tombol-oranye', children }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+    <TautanWa pesan={pesan} className={className}>
       <MessageCircle className="h-5 w-5" aria-hidden="true" />
       {children}
-    </a>
+    </TautanWa>
   )
 }
 
@@ -156,14 +167,18 @@ function Navigasi() {
 
 function Pembuka() {
   return (
-    <section id="beranda" className="relative flex h-[100svh] min-h-[600px] items-end overflow-hidden lg:items-center">
-      <div className="bingkai" aria-hidden="true">
-        <img src="./foto/motor.webp" alt="" fetchPriority="high" className="h-full w-full object-cover" />
-        <div className="lampu" />
+    <section id="beranda" className="relative flex h-[100svh] min-h-[640px] items-end overflow-hidden lg:items-center">
+      <div className="lengkung" aria-hidden="true">
+        <div className="jendela">
+          <div className="bingkai">
+            <img src="./foto/vario.webp" alt="" fetchPriority="high" className="h-full w-full object-cover" />
+            <div className="lampu left-[36%]" />
+            <div className="lampu left-[61%]" />
+          </div>
+        </div>
       </div>
-      <div className="absolute inset-0 bg-gradient-to-t from-aspal from-35% via-aspal/70 via-50% to-transparent to-70% lg:bg-gradient-to-l lg:from-0% lg:via-aspal/60 lg:via-40% lg:to-70%" />
-      <div className="relative w-full px-[--g] pb-12 lg:ml-auto lg:w-[56%] lg:pb-0 lg:pl-0">
-        <h1 className="text-[clamp(3.5rem,min(8.6vw,17svh),9.5rem)]" aria-label="Bengkel serba bisa di Pagaralam">
+      <div className="relative w-full px-[--g] pb-10 lg:pb-0 lg:pt-16">
+        <h1 className="text-[clamp(3.5rem,min(8vw,17svh),9rem)]" aria-label="Bengkel serba bisa di Pagaralam">
           {['Bengkel', 'serba bisa', 'di Pagaralam'].map((baris, i) => (
             <span key={baris} className="baris" aria-hidden="true">
               <span style={{ '--i': i }}>{baris}</span>
@@ -196,12 +211,12 @@ function Tentang() {
     <section id="tentang" className="relative flex min-h-[100svh] items-end overflow-hidden">
       <div className="buka-foto absolute inset-0">
         <Foto
-          nama="matic"
+          nama="bengkel-vario"
           sizes="100vw"
-          alt="Mesin motor matic yang sedang dibongkar"
-          className="h-full w-full object-cover object-[60%_50%]"
+          alt="Motor matic dan motor bebek menunggu servis di bengkel kecil"
+          className="h-full w-full object-cover object-[62%_50%]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-aspal via-aspal/75 via-35% to-transparent to-80%" />
+        <div className="absolute inset-0 bg-gradient-to-t from-aspal from-5% via-aspal/70 via-35% to-transparent to-65%" />
       </div>
       <div className="marka" />
       <div className="relative w-full px-[--g] pb-20 pt-[40svh] lg:flex lg:items-end lg:justify-between lg:gap-16">
@@ -245,19 +260,17 @@ function Layanan() {
               nama={l.foto}
               sizes="(min-width: 1024px) 44vw, (min-width: 768px) 50vw, 100vw"
               alt={l.alt}
-              className={`foto aspect-[4/3] w-full object-cover ${l.posisi ?? ''}`}
+              className={`foto aspect-[4/3] w-full rounded-[2rem] rounded-br-[7rem] object-cover ${l.posisi ?? ''}`}
             />
             <div className="mt-5">
               <h3 className="text-5xl lg:text-[clamp(3rem,4.6vw,5rem)]">{l.judul}</h3>
               <p className="mt-3 max-w-md text-lg text-abu">{l.isi}</p>
-              <a
-                href={linkWa(`Halo Ledy Motor, saya mau tanya soal ${l.pesan}.`)}
-                target="_blank"
-                rel="noopener noreferrer"
+              <TautanWa
+                pesan={l.pesan}
                 className="mt-3 inline-flex min-h-[48px] items-center gap-2 font-semibold text-oranye hover:text-marka"
               >
-                Tanya {l.pesan.split(' atau ')[0]} <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </a>
+                {l.ajakan} <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </TautanWa>
             </div>
           </article>
         ))}
@@ -282,16 +295,16 @@ function CaraKerja() {
   }, [])
 
   return (
-    <section id="cara-kerja" className="relative bg-marka text-aspal">
+    <section id="cara-kerja" className="relative -mt-10 rounded-t-[2.5rem] bg-marka text-aspal lg:-mt-20 lg:rounded-t-[5rem]">
       <div className="marka" />
       <div className="px-[--g] pt-24 lg:pt-32">
         <h2 className="max-w-5xl text-[clamp(3.25rem,8vw,8rem)]" data-muncul>
           Dijelaskan dulu, baru dibongkar
         </h2>
       </div>
-      <div className="px-[--g] pb-24 lg:grid lg:grid-cols-2 lg:gap-[6vw]">
+      <div className="px-[--g] pb-32 lg:grid lg:grid-cols-2 lg:gap-[6vw]">
         <div className="hidden lg:block">
-          <div className="sticky top-[14svh] mt-16 h-[72svh] overflow-hidden">
+          <div className="sticky top-[14svh] mt-16 h-[72svh] overflow-hidden rounded-[2.5rem] rounded-tr-[12rem]">
             {LANGKAH.map((l, i) => (
               <Foto
                 key={l.foto}
@@ -309,7 +322,7 @@ function CaraKerja() {
         <ol ref={daftar}>
           {LANGKAH.map((l, i) => (
             <li key={l.judul} data-ke={i} className="mt-14 lg:mt-0 lg:flex lg:min-h-[78svh] lg:flex-col lg:justify-center">
-              <Foto nama={l.foto} sizes="100vw" alt={l.alt} className="mb-5 aspect-[4/3] w-full object-cover lg:hidden" />
+              <Foto nama={l.foto} sizes="100vw" alt={l.alt} className="mb-5 aspect-[4/3] w-full rounded-[2rem] rounded-tr-[7rem] object-cover lg:hidden" />
               <h3 className="text-5xl lg:text-7xl">{l.judul}</h3>
               <p className="mt-4 max-w-md text-lg lg:text-xl">{l.isi}</p>
             </li>
@@ -327,15 +340,15 @@ function Formulir() {
     e.preventDefault()
     const d = new FormData(e.currentTarget)
     const isi = (k) => d.get(k).trim()
-    const tujuan = linkWa(
-      `Halo Ledy Motor,\n\nNama: ${isi('nama')}\nNo. HP/WA: ${isi('hp')}\nKeluhan: ${isi('keluhan')}`,
-    )
-    setUrl(tujuan)
-    window.open(tujuan, '_blank', 'noopener,noreferrer')
+    const pesan = `Halo Ledy Motor,\n\nNama: ${isi('nama')}\nNo. HP/WA: ${isi('hp')}\nKeluhan: ${isi('keluhan')}`
+    const tujuan = linkWa(pesan)
+    setUrl(waMe(pesan))
+    if (tabBaru(tujuan)) window.open(tujuan, '_blank', 'noopener,noreferrer')
+    else window.location.href = tujuan
   }
 
   return (
-    <form id="formulir" onSubmit={kirim} onChange={() => url && setUrl('')} className="bg-aspal p-6 text-marka sm:p-10">
+    <form id="formulir" onSubmit={kirim} onChange={() => url && setUrl('')} className="rounded-[2rem] rounded-tr-[5rem] bg-aspal p-6 text-marka sm:p-10">
       <h3 className="text-4xl">Tulis keluhannya</h3>
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
         <label className="font-semibold">
@@ -380,7 +393,7 @@ function Formulir() {
 
 function Kontak() {
   return (
-    <section id="kontak" className="relative bg-oranye text-aspal">
+    <section id="kontak" className="relative -mt-10 rounded-t-[2.5rem] bg-oranye text-aspal lg:-mt-20 lg:rounded-t-[5rem]">
       <div className="marka !bottom-auto h-[22rem] !text-aspal lg:h-[60%]" />
       <div className="grid gap-14 px-[--g] py-24 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-[6vw] lg:py-32">
         <div>
@@ -423,11 +436,11 @@ function TombolMelayang() {
 
   return (
     <div
-      className={`fixed inset-x-0 bottom-0 z-40 transition-[transform,visibility] duration-300 lg:hidden ${
-        tampil ? '' : 'invisible translate-y-full'
+      className={`fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 transition-[transform,visibility] duration-300 lg:hidden ${
+        tampil ? '' : 'invisible translate-y-[200%]'
       }`}
     >
-      <TombolWa className="tombol-oranye w-full pb-[env(safe-area-inset-bottom)]">Tanya lewat WhatsApp</TombolWa>
+      <TombolWa className="tombol-oranye w-full shadow-[0_6px_24px_rgb(0_0_0/0.35)]">Tanya lewat WhatsApp</TombolWa>
     </div>
   )
 }
@@ -449,8 +462,8 @@ export default function App() {
       <footer className="px-[--g] py-10 text-abu">
         <p>© {TAHUN_INI} Ledy Motor, Pagaralam</p>
         <p className="mt-2 max-w-3xl text-sm">
-          Foto ilustrasi dari Unsplash: Ogeto Okindo, Mufid Majnun, Mick Haupt, Zoshua Colah, MChe Lee, Michael Fenton,
-          Kelvin Zyteng, Artiom Vallat, Quilia.
+          Foto ilustrasi dari Unsplash: Visual Karsa, Hobi industri, Ryan Le, Mufid Majnun, Zoshua Colah, MChe Lee,
+          Michael Fenton, Kelvin Zyteng, Quilia.
         </p>
       </footer>
       <TombolMelayang />
