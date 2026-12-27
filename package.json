@@ -13,8 +13,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@fontsource/barlow": "^6.0.0",
-    "@fontsource/barlow-condensed": "^6.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
     "gsap": "^3.15.1",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",

@@ -12,6 +12,8 @@ npm run deploy   # terbitkan ke GitHub Pages
 - Teks dan layanan: `src/App.jsx`
 - Nomor dan tautan WhatsApp: `src/wa.js` (tes: `npm test`)
 - Gerakan scroll: `src/gerak.js`
-- Foto: `public/foto/`. Setiap foto punya dua ukuran, `nama.webp` (sekitar 1500 px) dan `nama-800.webp` (800 px). Ganti keduanya dengan nama yang sama.
+- Navigasi dan penanda menu aktif: `src/Navigasi.jsx`
+- Warna: `tailwind.config.js`
+- Gambar: `public/gambar/`, format WebP dengan latar transparan. Sebagian besar punya dua ukuran, `nama.webp` dan `nama-700.webp` (700 px). Ganti keduanya dengan nama yang sama.
 
-Foto saat ini adalah foto ilustrasi dari Unsplash (Unsplash License).
+Gambar motor, mesin rumput, dan pompa dibuat dengan AI di Canva. Mesin senso (Mohannad Alahmad) dan busi (ObjectType RAW) berasal dari Unsplash.

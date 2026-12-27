@@ -15,3 +15,6 @@ export function linkWa(pesan, { userAgent, maxTouchPoints } = navigator) {
   if (/iPhone|iPad/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)) return waMe(pesan)
   return `https://web.whatsapp.com/${kirim}`
 }
+
+// Di HP tautan membuka aplikasi, jadi tidak perlu tab baru yang tertinggal kosong.
+export const tabBaru = (url) => (url.startsWith('https://web.') ? '_blank' : undefined)
